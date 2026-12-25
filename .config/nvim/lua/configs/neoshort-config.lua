@@ -1,6 +1,8 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = ","
 
+local is_windows = vim.fn.has("win32") == 1
+
 -- Shortcuts for fzf-lua actions (files, buffers, live_grep)
 vim.keymap.set("n", "F", require('fzf-lua').files, { desc = "Fzf Files" })
 vim.keymap.set("n", "B", require('fzf-lua').buffers, { desc = "Fzf Buffers" })
@@ -9,13 +11,18 @@ vim.keymap.set("n", "R", require('fzf-lua').live_grep, { desc = "Fzf live_grep" 
 -- Shortcuts for commenting upon hitting ctrl + /
 vim.keymap.set("n", "<C-_>", "<plug>NERDCommenterToggle<CR>")
 vim.keymap.set("v", "<C-_>", "<plug>NERDCommenterToggle<CR>")
+-- Some terminals (e.g. on Windows) send <C-/> instead of <C-_>
+vim.keymap.set("n", "<C-/>", "<plug>NERDCommenterToggle<CR>")
+vim.keymap.set("v", "<C-/>", "<plug>NERDCommenterToggle<CR>")
 
 -- Shortcuts to split panes
 vim.keymap.set("n", "<C-w>|", "<cmd>vsplit<CR>")
 vim.keymap.set("n", "<C-w>_", "<cmd>split<CR>")
 
--- Shortcuts to open new tmux session
-vim.keymap.set("n", "<C-f>", "<cmd>silent !tmux neww tmux-sessionizer<CR>")
+-- Shortcuts to open new tmux session (no tmux on Windows)
+if not is_windows then
+    vim.keymap.set("n", "<C-f>", "<cmd>silent !tmux neww tmux-sessionizer<CR>")
+end
 
 -- Disable arrow keys in normal mode to learn vim motions
 vim.keymap.set("n", "<up>", "<nop>")
@@ -23,8 +30,10 @@ vim.keymap.set("n", "<down>", "<nop>")
 vim.keymap.set("n", "<left>", "<nop>")
 vim.keymap.set("n", "<right>", "<nop>")
 
--- Shortcuts to set the current file as executable
-vim.keymap.set("n", "<leader>x", "<cmd>!chmod +x %<CR>")
+-- Shortcuts to set the current file as executable (no chmod on Windows)
+if not is_windows then
+    vim.keymap.set("n", "<leader>x", "<cmd>!chmod +x %<CR>")
+end
 
 -- Shortcuts to move lines up and down
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
@@ -88,8 +97,8 @@ vim.keymap.set("n", "gcc", function() CppCompile() end)
 vim.keymap.set("n", "<leader>pv", vim.cmd.Ex)
 
 -- Shortcuts to operate the Obsidian vault (accept / reject notes)
-vim.keymap.set("n", "<leader>ok", ":!mv '%:p' ~/Docs/obsidian/JCU-vault/zettelkasten<cr>:bd<cr>")
-vim.keymap.set("n", "<leader>odd", ":!mv '%:p' ~/Docs/obsidian/JCU-vault/trash<cr>:bd<cr>")
+vim.keymap.set("n", "<leader>ok", function() obsidian_move("zettelkasten") end)
+vim.keymap.set("n", "<leader>odd", function() obsidian_move("trash") end)
 
 -- Shortcuts to operate the Obsidian vault (open, format, create new note)
 vim.keymap.set("n", "<leader>of", function() obsidian_format() end)

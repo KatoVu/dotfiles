@@ -1,3 +1,15 @@
+-- packer.nvim is unmaintained and still calls this function, removed in Neovim 0.13
+vim.tbl_islist = vim.tbl_islist or vim.islist
+
+-- packer splits "owner/name" on "\\", but on Windows the separator depends on the
+-- shell Neovim was started from. Take the last path component in either case.
+if vim.fn.has("win32") == 1 then
+    require("packer.util").get_plugin_short_name = function(plugin)
+        local path = vim.fn.expand(plugin[1])
+        return plugin.as or path:match("([^/\\]+)[/\\]*$"), path
+    end
+end
+
 return require('packer').startup(function(use)
     -- Packer can manage itself
     use { 'wbthomason/packer.nvim' }
@@ -34,7 +46,11 @@ return require('packer').startup(function(use)
     use { 'preservim/nerdcommenter' }
 
     -- Syntax highlighting
-    use { 'nvim-treesitter/nvim-treesitter', run = ':TSUpdate' }
+    use {
+        'nvim-treesitter/nvim-treesitter',
+        -- The command does not exist yet on a first install, an error here hangs packer
+        run = function() pcall(vim.cmd, 'TSUpdate') end
+    }
 
     -- Treesitter context function wrap
     use("nvim-treesitter/nvim-treesitter-context");

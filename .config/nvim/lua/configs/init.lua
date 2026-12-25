@@ -13,4 +13,5 @@ require('configs/treesitter-config')
 -- require('configs/obsidian-config')
 require('configs/hover-config')
 require('configs/nerdtree-config')
-require('configs/neovide-config')
+-- Optional: not present on every machine
+pcall(require, 'configs/neovide-config')

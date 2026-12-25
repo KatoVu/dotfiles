@@ -1,3 +1,5 @@
+local vault_root = vim.fs.normalize("~/Docs/obsidian/JCU-vault")
+
 local function code_to_path(line)
     -- Check if line has a location specified
     local code = line:match("- %s*(.*)")
@@ -6,30 +8,12 @@ local function code_to_path(line)
         return
     end
 
-    local vault_path = "~/Docs/obsidian/JCU-vault/notes/JCU\\ courses/"
-    local search_path = vault_path .. "*"
-
     -- Find the folder that contains the course code
-    local search_command = "find " .. search_path .. " -type d -name '*" .. code .. "*'"
-    print(search_command)
-    local handle = io.popen(search_command)
-    if not handle then
-        print("Error opening search handle.")
-        return
-    end
-
-    -- Read the output of the command and check if any folder matches pattern
-    local result = handle:read("*a")
-    handle:close()
-    if result == "" then
-        print("No folder with matching pattern found for: " .. code)
-        return
-    end
-
-    -- Extract the first matching folder path
-    local folder_path = vim.fn.trim(result:match("(.-)\n"))
+    local folder_path = vim.fs.find(function(name)
+        return name:find(code, 1, true) ~= nil
+    end, { path = vault_root .. "/notes/JCU courses", type = "directory", limit = 1 })[1]
     if not folder_path then
-        print("No valid folder found.")
+        print("No folder with matching pattern found for: " .. code)
         return
     end
 
@@ -60,6 +44,21 @@ local function title_to_name(line)
     vim.api.nvim_set_current_line(new_title)
 
     return true
+end
+
+-- Move the current note into another folder of the vault and close it
+function obsidian_move(folder)
+    local source = vim.api.nvim_buf_get_name(0)
+    local target = vault_root .. "/" .. folder .. "/" .. vim.fs.basename(source)
+    if vim.uv.fs_stat(target) then
+        vim.notify("Note already exists: " .. target, vim.log.levels.ERROR)
+        return
+    end
+    if vim.fn.rename(source, target) ~= 0 then
+        vim.notify("Could not move note to " .. target, vim.log.levels.ERROR)
+        return
+    end
+    vim.cmd("bdelete")
 end
 
 function obsidian_format()

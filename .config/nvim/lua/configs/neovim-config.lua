@@ -75,8 +75,12 @@ vim.api.nvim_exec([[
 
 vim.api.nvim_exec([[
     au FocusGained,BufEnter * :checktime
-    au VimLeave * :!clear
 ]], false)
+
+-- `clear` does not exist in cmd.exe
+if vim.fn.has("win32") == 0 then
+    vim.cmd("autocmd VimLeave * :!clear")
+end
 
 -- For diffview highlight customization
 -- Removed lines
