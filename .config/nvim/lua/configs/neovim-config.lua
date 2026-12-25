@@ -25,7 +25,8 @@ vim.opt.guifont = "JetBrainsMono_Nerd_Font:h21"
 
 -- Basic vim configs
 vim.g.python_recommended_style = false
-vim.opt.guicursor = ""
+-- Block cursor in every mode, whatever shape the terminal defaults to
+vim.opt.guicursor = "a:block"
 vim.opt.swapfile = false
 vim.opt.backup = false
 --vim.opt.hlsearch = false
