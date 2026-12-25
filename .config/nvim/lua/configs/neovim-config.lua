@@ -1,8 +1,10 @@
 vim.o.mouse = ""
 
 vim.o.background = 'dark'
-vim.g.gruvbox_contrast_dark = 'dark'
-vim.cmd([[colorscheme gruvbox]])
+-- Defined in colors/plain.lua
+vim.cmd([[colorscheme plain]])
+--vim.g.gruvbox_contrast_dark = 'dark'
+--vim.cmd([[colorscheme gruvbox]])
 
 -- Added lines
 vim.api.nvim_set_hl(0, "DiffAdd", {
@@ -39,7 +41,11 @@ vim.opt.mouse = "a"
 vim.opt.cursorline = true
 vim.opt.smartindent = true
 vim.opt.scrolloff = 8
-vim.opt.wrap = false
+-- Wrap long lines at word boundaries and keep their indentation
+vim.opt.wrap = true
+vim.opt.linebreak = true
+vim.opt.breakindent = true
+vim.opt.smoothscroll = true
 vim.opt.smartcase = true
 vim.opt.autoindent = true
 vim.opt.relativenumber = true

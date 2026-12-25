@@ -42,9 +42,22 @@ vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv")
 -- Shortcuts to join lines
 vim.keymap.set("n", "J", "mzJ`z")
 
--- Shortcuts to keep the cursor in the middle of the screen when scrolling
-vim.keymap.set("n", "<C-d>", "<C-d>zz")
-vim.keymap.set("n", "<C-u>", "<C-u>zz")
+-- Move by screen rows in wrapped lines. With a count (e.g. 5j) move by real
+-- lines, so that jumps still match the relative line numbers. The same goes for
+-- linewise selections (V).
+vim.keymap.set({ "n", "x" }, "j", "v:count == 0 && mode() !=# 'V' ? 'gj' : 'j'", { expr = true, silent = true })
+vim.keymap.set({ "n", "x" }, "k", "v:count == 0 && mode() !=# 'V' ? 'gk' : 'k'", { expr = true, silent = true })
+
+-- Scroll half a page of screen rows and keep the cursor in the middle of the screen
+local function half_page(motion)
+    return function()
+        local rows = math.max(1, math.floor(vim.api.nvim_win_get_height(0) / 2))
+        vim.cmd("normal! " .. rows .. motion)
+        vim.cmd("normal! zz")
+    end
+end
+vim.keymap.set({ "n", "x" }, "<C-d>", half_page("gj"))
+vim.keymap.set({ "n", "x" }, "<C-u>", half_page("gk"))
 
 -- Shortcuts to keep the cursor in the middle of the screen when searching and expanding all folded
 vim.keymap.set("n", "n", "nzzzv")

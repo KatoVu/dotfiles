@@ -11,7 +11,13 @@ end
 vim.g.vimtex_compiler_latexmk = {
     aux_dir = "aux",
     out_dir = "build",
+    -- This list replaces the defaults of VimTeX, so repeat them:
+    -- synctex is needed to jump to the PDF, nonstopmode to not wait on errors
     options = {
+        "-verbose",
+        "-file-line-error",
+        "-synctex=1",
+        "-interaction=nonstopmode",
         "-shell-escape",
     },
 }
