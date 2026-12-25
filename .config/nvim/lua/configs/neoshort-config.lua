@@ -1,6 +1,3 @@
-vim.g.mapleader = " "
-vim.g.maplocalleader = ","
-
 local is_windows = vim.fn.has("win32") == 1
 
 -- Shortcuts for fzf-lua actions (files, buffers, live_grep)

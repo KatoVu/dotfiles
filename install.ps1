@@ -1,5 +1,7 @@
 # Installs the Neovim setup from this repo on Windows. Safe to re-run.
 # Usage: powershell -ExecutionPolicy Bypass -File .\install.ps1
+# Add -Latex to also install what VimTeX needs to build and view PDFs.
+param([switch]$Latex)
 
 $repoConfig = Join-Path $PSScriptRoot '.config\nvim'
 $nvimConfig = Join-Path $env:LOCALAPPDATA 'nvim'
@@ -41,6 +43,24 @@ if (-not (Test-Path "$env:USERPROFILE\scoop\apps\python")) {
     scoop install main/python
 }
 & "$env:USERPROFILE\scoop\apps\python\current\python.exe" -m pip install --quiet --upgrade pynvim
+
+# --- LaTeX (optional) -------------------------------------------------------
+if ($Latex) {
+    $latexPackages = [ordered]@{
+        'pdflatex'   = 'main/miktex'
+        'perl'       = 'main/perl'          # latexmk is a Perl script
+        'SumatraPDF' = 'extras/sumatrapdf'
+    }
+    foreach ($command in $latexPackages.Keys) {
+        if (-not (Get-Command $command -ErrorAction SilentlyContinue)) {
+            scoop install $latexPackages[$command]
+        }
+    }
+    # Download missing LaTeX packages without asking
+    initexmf '--set-config-value=[MPM]AutoInstall=1'
+    miktex packages update-package-database
+    miktex packages install latexmk
+}
 
 # --- Link the config --------------------------------------------------------
 # A junction needs neither admin rights nor developer mode.
