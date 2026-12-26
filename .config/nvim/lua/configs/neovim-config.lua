@@ -98,3 +98,12 @@ vim.api.nvim_set_hl(0, "DiffText", {
 vim.opt.fillchars:append({
     diff = " ",
 })
+
+-- Neovim underlines the cursor line on changed lines in diff mode, so only highlight its number
+require("diffview").setup({
+    hooks = {
+        diff_buf_win_enter = function()
+            vim.opt_local.cursorlineopt = "number"
+        end,
+    },
+})

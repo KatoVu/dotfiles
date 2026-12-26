@@ -1,5 +1,4 @@
 vim.g.mapleader = " "
-vim.g.maplocalleader = ","
 
 -- Shortcuts for fzf-lua actions (files, buffers, live_grep)
 vim.keymap.set("n", "F", require('fzf-lua').files, { desc = "Fzf Files" })
