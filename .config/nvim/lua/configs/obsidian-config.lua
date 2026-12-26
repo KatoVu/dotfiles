@@ -1,8 +1,14 @@
+-- obsidian.nvim errors at startup if the vault folder is missing, so skip it on machines without one
+local vault = vim.fs.normalize("~/Documents/obsidian/vault")
+if vim.fn.isdirectory(vault) == 0 then
+    return
+end
+
 require('obsidian').setup({
     workspaces = {
         {
             name = "personal",
-            path = "~/Documents/obsidian/vault",
+            path = vault,
         },
     },
     notes_subdir = "inbox",
